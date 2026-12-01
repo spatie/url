@@ -117,3 +117,16 @@ it('unsets all query parameters', function () {
 
     expect($queryParameterBag)->all()->toEqual([]);
 });
+
+it('keeps dots and spaces in parameter names', function () {
+    $queryParameterBag = QueryParameterBag::fromString('user.name=moksh&first%20name=a&tags.list[]=x&a_b=1');
+
+    expect($queryParameterBag->all())->toBe([
+        'user.name' => 'moksh',
+        'first name' => 'a',
+        'tags.list' => ['x'],
+        'a_b' => '1',
+    ])
+        ->and($queryParameterBag->get('user.name'))->toBe('moksh')
+        ->and((string) $queryParameterBag)->toBe('user.name=moksh&first%20name=a&tags.list%5B0%5D=x&a_b=1');
+});

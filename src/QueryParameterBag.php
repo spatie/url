@@ -16,9 +16,32 @@ class QueryParameterBag implements \Stringable
             return new static();
         }
 
+        // parse_str() turns dots and spaces in parameter names into underscores,
+        // so swap those names for placeholders and restore them afterwards.
+        $names = [];
+        $query = preg_replace_callback('/(?<=^|&)[^=&\[]+/', function (array $match) use (&$names) {
+            $name = urldecode($match[0]);
+            $bracket = strpos($name, '[');
+            $suffix = $bracket === false ? '' : substr($name, $bracket);
+            $name = $bracket === false ? $name : substr($name, 0, $bracket);
+
+            if (! str_contains($name, '.') && ! str_contains($name, ' ')) {
+                return $match[0];
+            }
+
+            $placeholder = 'spatie_url_'.bin2hex($name);
+            $names[$placeholder] = $name;
+
+            return $placeholder.urlencode($suffix);
+        }, $query);
+
+        $parsed = [];
+        parse_str($query, $parsed);
+
         $parameters = [];
-        parse_str($query, $parameters);
-        $parameters = array_map(fn ($param) => $param !== '' ? $param : null, $parameters);
+        foreach ($parsed as $name => $value) {
+            $parameters[$names[$name] ?? $name] = $value !== '' ? $value : null;
+        }
 
         return new static($parameters);
     }
