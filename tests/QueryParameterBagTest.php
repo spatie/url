@@ -25,6 +25,13 @@ it('can return a default if a parameter doesnt exist', function () {
     })->toEqual(100);
 });
 
+it('does not call a string default that names a function', function () {
+    $queryParameterBag = new QueryParameterBag(['offset' => 10]);
+
+    expect($queryParameterBag)->get('order', 'date')->toEqual('date');
+    expect($queryParameterBag)->get('order', 'sort')->toEqual('sort');
+});
+
 
 it('can_return_all_parameters', function () {
     $queryParameterBag = new QueryParameterBag(['offset' => 10]);
