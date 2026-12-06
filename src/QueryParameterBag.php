@@ -2,6 +2,8 @@
 
 namespace Spatie\Url;
 
+use Closure;
+
 class QueryParameterBag implements \Stringable
 {
     public function __construct(
@@ -29,7 +31,7 @@ class QueryParameterBag implements \Stringable
             return $this->parameters[$key];
         }
 
-        return is_callable($default) ? $default() : $default;
+        return $default instanceof Closure ? $default() : $default;
     }
 
     public function has(string $key): bool

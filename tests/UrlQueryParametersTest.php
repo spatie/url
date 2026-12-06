@@ -25,6 +25,13 @@ it('can return a default if a query parameter doesnt exist', function () {
     })->toEqual(100);
 });
 
+it('does not call a string default that names a function', function () {
+    $url = Url::create()->withQuery('offset=10');
+
+    expect($url)->getQueryParameter('order', 'date')->toEqual('date');
+    expect($url)->getQueryParameter('order', 'sort')->toEqual('sort');
+});
+
 
 it('can return all parameters', function () {
     $url = Url::create()->withQuery('offset=10');
