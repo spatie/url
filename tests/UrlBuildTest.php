@@ -119,6 +119,13 @@ it('can build a url with a dirname and base name', function () {
 });
 
 
+it('keeps a zero basename when changing the dirname', function () {
+    $url = Url::fromString('https://example.com/archive/0')->withDirname('current');
+
+    expect((string) $url)->toEqual('https://example.com/current/0');
+});
+
+
 it('can build a url is only with a base name', function () {
     $url = Url::create()
               ->withHost('spatie.be')
