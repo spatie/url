@@ -285,7 +285,7 @@ class Url implements UriInterface, Stringable
     {
         $dirname = trim($dirname, '/');
 
-        if (! $this->getBasename()) {
+        if ($this->getBasename() === '') {
             return $this->withPath($dirname);
         }
 

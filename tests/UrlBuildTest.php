@@ -109,13 +109,31 @@ it('can build a url with a dirname', function () {
 });
 
 
-it('can build a url with a dirname and base name', function () {
+it('can build a url with a dirname and base name', function (string $basename, string $dirname, string $expected) {
     $url = Url::create()
               ->withHost('spatie.be')
-              ->withBaseName('source')
-              ->withDirname('opensource');
+              ->withBaseName($basename)
+              ->withDirname($dirname);
 
-    expect((string) $url)->toEqual('//spatie.be/opensource/source');
+    expect((string) $url)->toEqual($expected);
+})->with([
+    'regular basename' => ['source', 'opensource', '//spatie.be/opensource/source'],
+    'zero basename' => ['0', 'opensource', '//spatie.be/opensource/0'],
+    'empty basename' => ['', 'opensource', '//spatie.be/opensource'],
+    'double zero basename' => ['00', 'opensource', '//spatie.be/opensource/00'],
+    'decimal zero basename' => ['0.0', 'opensource', '//spatie.be/opensource/0.0'],
+    'false string basename' => ['false', 'opensource', '//spatie.be/opensource/false'],
+    'zero basename and empty dirname' => ['0', '', '//spatie.be/0'],
+    'zero basename and root dirname' => ['0', '/', '//spatie.be/0'],
+    'zero basename and padded dirname' => ['0', '/opensource/', '//spatie.be/opensource/0'],
+    'empty basename and empty dirname' => ['', '', '//spatie.be'],
+]);
+
+
+it('keeps a zero basename when changing the dirname', function () {
+    $url = Url::fromString('https://example.com/archive/0')->withDirname('current');
+
+    expect((string) $url)->toEqual('https://example.com/current/0');
 });
 
 
