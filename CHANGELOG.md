@@ -2,6 +2,15 @@
 
 All Notable changes to `url` will be documented in this file
 
+## 2.4.1 - 2026-12-15
+
+### Fixed
+
+- Preserve a basename of `0` when changing a URL directory with `withDirname()`. Empty basenames retain their existing behavior. (#93 by @manch1915)
+- Add public builder regression coverage for empty and zero-like basenames, including root and slash-padded directories.
+
+**Full changelog**: https://github.com/spatie/url/compare/2.4.0...2.4.1
+
 ## 2.4.0 - 2024-03-08
 
 ### What's Changed
