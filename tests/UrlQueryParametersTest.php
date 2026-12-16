@@ -56,6 +56,21 @@ it('merges multiple query parameters', function () {
 });
 
 
+it('preserves numeric query parameter names during an empty update', function () {
+    $url = Url::fromString('https://example.com/search?42=old&topic=books');
+
+    expect($url->withQueryParameters([])->getQuery())->toBe('42=old&topic=books');
+});
+
+
+it('replaces and adds numeric query parameters by name', function () {
+    $url = Url::fromString('https://example.com/search?42=old&topic=books');
+
+    expect($url->withQueryParameters([42 => 'new', 73 => 'extra'])->getQuery())
+        ->toBe('42=new&topic=books&73=extra');
+});
+
+
 it('can check if it has a query parameter', function () {
     $url = Url::create()->withQuery('offset=10');
 

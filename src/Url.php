@@ -159,7 +159,7 @@ class Url implements UriInterface, Stringable
 
     public function withQueryParameters(array $parameters): static
     {
-        $parameters = array_merge($this->getAllQueryParameters(), $parameters);
+        $parameters = array_replace($this->getAllQueryParameters(), $parameters);
         $url = clone $this;
         $url->query = new QueryParameterBag($parameters);
 
