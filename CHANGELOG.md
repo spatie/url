@@ -2,6 +2,16 @@
 
 All Notable changes to `url` will be documented in this file
 
+## 2.4.3 - 2026-12-16
+
+### Fixed
+
+- Preserve numeric query parameter names when updating a URL with `withQueryParameters()`. Empty updates now leave those names intact, and updates replace existing numeric names instead of renumbering or appending them.
+
+Thanks to @manch1915 for https://github.com/spatie/url/pull/94.
+
+**Full changelog**: https://github.com/spatie/url/compare/2.4.2...2.4.3
+
 ## 2.4.2 - 2026-12-16
 
 ### Fixed
