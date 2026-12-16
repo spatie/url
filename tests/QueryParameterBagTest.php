@@ -117,3 +117,38 @@ it('unsets all query parameters', function () {
 
     expect($queryParameterBag)->all()->toEqual([]);
 });
+
+it('keeps dots and spaces in parameter names', function () {
+    $queryParameterBag = QueryParameterBag::fromString('user.name=moksh&first%20name=a&tags.list[]=x&a_b=1');
+
+    expect($queryParameterBag->all())->toBe([
+        'user.name' => 'moksh',
+        'first name' => 'a',
+        'tags.list' => ['x'],
+        'a_b' => '1',
+    ])
+        ->and($queryParameterBag->get('user.name'))->toBe('moksh')
+        ->and((string) $queryParameterBag)->toBe('user.name=moksh&first%20name=a&tags.list%5B0%5D=x&a_b=1');
+});
+
+it('preserves query names without changing parsing rules', function (string $query, array $expected) {
+    $queryParameterBag = QueryParameterBag::fromString($query);
+
+    expect($queryParameterBag->all())->toBe($expected)
+        ->and(QueryParameterBag::fromString((string) $queryParameterBag)->all())->toBe($expected);
+})->with([
+    'distinct names' => ['a=1&a.b=2&a_b=3&a+b=4', ['a' => '1', 'a.b' => '2', 'a_b' => '3', 'a b' => '4']],
+    'placeholder-like names' => ['a.b=1&spatie_url_612e62=2', ['a.b' => '1', 'spatie_url_612e62' => '2']],
+    'reversed placeholder-like names' => ['spatie_url_612e62=2&a.b=1', ['spatie_url_612e62' => '2', 'a.b' => '1']],
+    'encoded names' => ['user%2Ename=a%2Bb&first+name=one&first%20name=two', ['user.name' => 'a+b', 'first name' => 'two']],
+    'mixed bracket encoding' => ['a.b%5Bc][d]=one&a.b[c%5D[e]=two', ['a.b' => ['c' => ['d' => 'one', 'e' => 'two']]]],
+    'nested names' => ['a.b[c.d]=one&a.b[c+d]=two', ['a.b' => ['c.d' => 'one', 'c d' => 'two']]],
+    'repeated array names' => ['a.b[]=one&a.b[]=two', ['a.b' => ['one', 'two']]],
+    'scalar replaces array' => ['a.b[]=one&a.b=two', ['a.b' => 'two']],
+    'array replaces scalar' => ['a.b=one&a.b[]=two', ['a.b' => ['two']]],
+    'malformed brackets' => ['a.b[broken=one&plain[broken=two', ['a.b_broken' => 'one', 'plain_broken' => 'two']],
+    'placeholder-like malformed suffix' => ['a[spatie_url_62=one&b=two', ['a_spatie_url_62' => 'one', 'b' => 'two']],
+    'null bytes' => ['a%00b=one&a.b%00c=two', ['a' => 'one', 'a.b' => 'two']],
+    'numeric names' => ['0=one&01=two&-1=three', [0 => 'one', '01' => 'two', -1 => 'three']],
+    'ignored empty names' => ['=one&[]=two&[name]=three&valid=four', ['valid' => 'four']],
+]);

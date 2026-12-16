@@ -16,9 +16,27 @@ class QueryParameterBag implements \Stringable
             return new static();
         }
 
+        // Encode every base name so real parameters cannot collide with placeholders.
+        $query = preg_replace_callback('/(?<=^|&)[^=&]+/', function (array $match) {
+            $name = explode("\0", urldecode($match[0]), 2)[0];
+            $parts = explode('[', $name, 2);
+            $name = $parts[0];
+
+            if ($name === '') {
+                return $match[0];
+            }
+
+            return 'spatie_url_'.bin2hex($name).(isset($parts[1]) ? urlencode('['.$parts[1]) : '');
+        }, $query);
+
+        $parsed = [];
+        parse_str($query, $parsed);
+
         $parameters = [];
-        parse_str($query, $parameters);
-        $parameters = array_map(fn ($param) => $param !== '' ? $param : null, $parameters);
+        foreach ($parsed as $name => $value) {
+            $name = preg_replace_callback('/^spatie_url_([a-f0-9]+)/', fn (array $match) => hex2bin($match[1]), $name);
+            $parameters[$name] = $value !== '' ? $value : null;
+        }
 
         return new static($parameters);
     }
