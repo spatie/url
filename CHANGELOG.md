@@ -2,6 +2,19 @@
 
 All Notable changes to `url` will be documented in this file
 
+## 2.4.2 - 2026-12-16
+
+### Fixed
+
+- Preserve dots and spaces in query parameter names when parsing, reading, editing, and serializing URLs. Distinct names such as `a.b`, `a b`, and `a_b` no longer overwrite each other.
+- Prevent collisions with placeholder-like names and preserve bracketed array parsing, including mixed encoded and literal brackets.
+
+Thanks to @mokshupadhyay for https://github.com/spatie/url/pull/91.
+
+This patch corrects query parsing without adding public methods or options.
+
+**Full changelog**: https://github.com/spatie/url/compare/2.4.1...2.4.2
+
 ## 2.4.1 - 2026-12-15
 
 ### Fixed
