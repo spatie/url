@@ -16,23 +16,17 @@ class QueryParameterBag implements \Stringable
             return new static();
         }
 
-        // parse_str() turns dots and spaces in parameter names into underscores,
-        // so swap those names for placeholders and restore them afterwards.
-        $names = [];
-        $query = preg_replace_callback('/(?<=^|&)[^=&\[]+/', function (array $match) use (&$names) {
-            $name = urldecode($match[0]);
-            $bracket = strpos($name, '[');
-            $suffix = $bracket === false ? '' : substr($name, $bracket);
-            $name = $bracket === false ? $name : substr($name, 0, $bracket);
+        // Encode every base name so real parameters cannot collide with placeholders.
+        $query = preg_replace_callback('/(?<=^|&)[^=&]+/', function (array $match) {
+            $name = explode("\0", urldecode($match[0]), 2)[0];
+            $parts = explode('[', $name, 2);
+            $name = $parts[0];
 
-            if (! str_contains($name, '.') && ! str_contains($name, ' ')) {
+            if ($name === '') {
                 return $match[0];
             }
 
-            $placeholder = 'spatie_url_'.bin2hex($name);
-            $names[$placeholder] = $name;
-
-            return $placeholder.urlencode($suffix);
+            return 'spatie_url_'.bin2hex($name).(isset($parts[1]) ? urlencode('['.$parts[1]) : '');
         }, $query);
 
         $parsed = [];
@@ -40,7 +34,8 @@ class QueryParameterBag implements \Stringable
 
         $parameters = [];
         foreach ($parsed as $name => $value) {
-            $parameters[$names[$name] ?? $name] = $value !== '' ? $value : null;
+            $name = preg_replace_callback('/^spatie_url_([a-f0-9]+)/', fn (array $match) => hex2bin($match[1]), $name);
+            $parameters[$name] = $value !== '' ? $value : null;
         }
 
         return new static($parameters);

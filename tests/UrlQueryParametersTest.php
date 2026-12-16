@@ -98,3 +98,13 @@ test('empty query parameters default to null', function () {
 
     expect($url)->getQueryParameter('offset')->toBeNull();
 });
+
+it('round trips and manipulates query names containing dots and spaces', function () {
+    $original = Url::fromString('https://example.com/path?user.name=moksh&first%20name=Jane');
+    $updated = $original->withQueryParameter('user.name', 'Freek')->withoutQueryParameter('first name');
+
+    expect($original->getQueryParameter('user.name'))->toBe('moksh')
+        ->and($original->hasQueryParameter('first name'))->toBeTrue()
+        ->and((string) $original)->toBe('https://example.com/path?user.name=moksh&first%20name=Jane')
+        ->and((string) $updated)->toBe('https://example.com/path?user.name=Freek');
+});
