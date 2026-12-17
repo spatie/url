@@ -156,6 +156,13 @@ it('can build a url with a basename', function () {
 });
 
 
+it('appends the basename to a path ending in a slash', function () {
+    $url = Url::fromString('https://example.com/foo/bar/');
+
+    expect((string) $url->withBasename('test.pdf'))->toBe('https://example.com/foo/bar/test.pdf');
+});
+
+
 it('can build a url with a query', function () {
     $url = Url::create()
               ->withHost('spatie.be')

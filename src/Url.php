@@ -296,6 +296,10 @@ class Url implements UriInterface, Stringable
     {
         $basename = trim($basename, '/');
 
+        if (str_ends_with($this->getPath(), '/')) {
+            return $this->withPath($this->getPath().$basename);
+        }
+
         if ($this->getDirname() === '/') {
             return $this->withPath('/'.$basename);
         }
