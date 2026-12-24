@@ -22,6 +22,21 @@ test('with user info returns a new instance', function () {
 });
 
 
+test('with zero user info preserves the original url', function () {
+    $url = Url::fromString('https://example.com/resource?topic=books#section');
+
+    $clone = $url->withUserInfo('0');
+
+    expect($url)->getUserInfo()->toBe('');
+    expect($url)->getAuthority()->toBe('example.com');
+    expect((string) $url)->toBe('https://example.com/resource?topic=books#section');
+    expect($clone)->getUserInfo()->toBe('0');
+    expect($clone)->getAuthority()->toBe('0@example.com');
+    expect((string) $clone)->toBe('https://0@example.com/resource?topic=books#section');
+    expect($clone)->not()->toBe($url);
+});
+
+
 test('with host returns a new instance', function () {
     $url = Url::fromString('https://spatie.be');
 
