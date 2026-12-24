@@ -64,6 +64,33 @@ it('can build a url with a user and a password', function () {
 });
 
 
+it('preserves user info in the authority and serialized url', function (
+    string $user,
+    ?string $password,
+    string $userInfo,
+    string $authority,
+    string $expected
+) {
+    $url = Url::create()
+              ->withScheme('https')
+              ->withHost('example.com')
+              ->withUserInfo($user, $password)
+              ->withPath('resource');
+
+    expect($url)->getUserInfo()->toBe($userInfo);
+    expect($url)->getAuthority()->toBe($authority);
+    expect((string) $url)->toBe($expected);
+})->with([
+    'zero user' => ['0', null, '0', '0@example.com', 'https://0@example.com/resource'],
+    'empty user' => ['', null, '', 'example.com', 'https://example.com/resource'],
+    'double zero user' => ['00', null, '00', '00@example.com', 'https://00@example.com/resource'],
+    'ordinary user' => ['reader', null, 'reader', 'reader@example.com', 'https://reader@example.com/resource'],
+    'zero user and empty password' => ['0', '', '0:', '0:@example.com', 'https://0:@example.com/resource'],
+    'empty user and zero password' => ['', '0', ':0', ':0@example.com', 'https://:0@example.com/resource'],
+    'zero user and zero password' => ['0', '0', '0:0', '0:0@example.com', 'https://0:0@example.com/resource'],
+]);
+
+
 it('can build a url with a port', function () {
     $url = Url::create()
               ->withHost('spatie.be')

@@ -133,6 +133,24 @@ it('can parse user info', function () {
 });
 
 
+it('preserves a zero user when parsing a url', function (string $input, string $authority) {
+    $url = Url::fromString($input);
+
+    expect($url)->getUserInfo()->toBe('0');
+    expect($url)->getAuthority()->toBe($authority);
+    expect((string) $url)->toBe($input);
+})->with([
+    'absolute url with query and fragment' => [
+        'https://0@example.com/resource?topic=books#section',
+        '0@example.com',
+    ],
+    'network-path reference with port' => [
+        '//0@example.com:8080/resource',
+        '0@example.com:8080',
+    ],
+]);
+
+
 it('can parse the authority', function () {
     $url = Url::fromString('https://sebastian:supersecret@spatie.be:9000/opensource');
 

@@ -76,7 +76,7 @@ class Url implements UriInterface, Stringable
     {
         $authority = $this->host;
 
-        if ($this->getUserInfo()) {
+        if ($this->getUserInfo() !== '') {
             $authority = $this->getUserInfo().'@'.$authority;
         }
 
