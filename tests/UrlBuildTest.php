@@ -196,3 +196,35 @@ it('prefixes the path if the url has an authority but is rootless', function () 
 
     expect((string) $url)->toEqual('//sebastian:supersecret@:9000/opensource');
 });
+
+it('separates a rootless path from the authority', function (string $path, string $expected) {
+    $url = Url::fromString($path)->withScheme('https')->withHost('spatie.be');
+
+    expect((string) $url)->toBe($expected);
+    expect(parse_url((string) $url, PHP_URL_HOST))->toBe('spatie.be');
+})->with([
+    ['blog/post', 'https://spatie.be/blog/post'],
+    ['.example.com/post', 'https://spatie.be/.example.com/post'],
+    ['@example.com', 'https://spatie.be/@example.com'],
+    ['blog?page=2#top', 'https://spatie.be/blog?page=2#top'],
+    ['/blog/post', 'https://spatie.be/blog/post'],
+]);
+
+it('does not turn the start of the path into a host without an authority', function (string $path, string $expected) {
+    $url = Url::create()->withPath($path);
+
+    expect((string) $url)->toBe($expected);
+    expect(parse_url((string) $url, PHP_URL_HOST))->toBeNull();
+})->with([
+    ['//example.com/post', '/example.com/post'],
+    ['///example.com', '/example.com'],
+    ['/blog//post', '/blog//post'],
+]);
+
+it('keeps multiple leading slashes in the path with an authority', function () {
+    expect((string) Url::fromString('https://spatie.be//blog//post'))->toBe('https://spatie.be//blog//post');
+});
+
+it('keeps a relative path without an authority', function () {
+    expect((string) Url::fromString('blog/post'))->toBe('blog/post');
+});
