@@ -349,7 +349,7 @@ class Url implements UriInterface, Stringable
         if ($this->getPath() !== '/') {
             $path = in_array($this->getScheme(), ['mailto', 'tel'], true)
                 ? ltrim($this->getPath(), '/')
-                : $this->getPath();
+                : $this->getPathForAuthority();
 
             $url .= $path;
         }
@@ -363,6 +363,24 @@ class Url implements UriInterface, Stringable
         }
 
         return $url;
+    }
+
+    /*
+     * Without this, the path could become a part of the host, or the start of the path could become the host.
+     */
+    protected function getPathForAuthority(): string
+    {
+        $path = $this->getPath();
+
+        if ($path === '') {
+            return $path;
+        }
+
+        if ($this->getAuthority() !== '') {
+            return str_starts_with($path, '/') ? $path : '/'.$path;
+        }
+
+        return str_starts_with($path, '//') ? '/'.ltrim($path, '/') : $path;
     }
 
     public function __clone()
